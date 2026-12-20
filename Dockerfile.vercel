@@ -20,8 +20,8 @@ RUN composer install \
 FROM php:8.6-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libonig-dev libpq-dev libzip-dev unzip \
-    && docker-php-ext-install -j"$(nproc)" bcmath mbstring opcache pdo_pgsql zip \
+    && apt-get install -y --no-install-recommends libpq-dev \
+    && docker-php-ext-install pdo_pgsql \
     && a2enmod headers rewrite \
     && rm -rf /var/lib/apt/lists/*
 
