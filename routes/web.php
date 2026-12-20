@@ -8,6 +8,8 @@ use App\Http\Controllers\SpgController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [EbookController::class, 'index'])->name('ebook.index');
+Route::get('/login', [EbookController::class, 'index'])->name('customer.login.page');
+Route::get('/regist', [EbookController::class, 'index'])->name('customer.register.page');
 Route::get('/api/merchants', [MerchantController::class, 'index'])->name('merchants.index');
 Route::get('/api/customer/status', [EbookController::class, 'status'])->name('customer.status');
 Route::get('/api/customer/qr/{merchant:code}', [EbookController::class, 'qrPayload'])->name('customer.qr');

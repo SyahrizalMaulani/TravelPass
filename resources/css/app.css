@@ -30,4 +30,35 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+@layer base {
+    a,
+    button {
+        transition: transform 150ms ease, filter 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+
+    a:hover,
+    button:not(:disabled):hover {
+        filter: brightness(0.96);
+        transform: translateY(-1px);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        outline: 3px solid #facc15;
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        a,
+        button {
+            transition: none;
+        }
+
+        a:hover,
+        button:not(:disabled):hover {
+            transform: none;
+        }
+    }
+}
+
 
