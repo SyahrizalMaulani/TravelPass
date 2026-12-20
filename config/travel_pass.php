@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'spg_pins' => [
+    'manpower_pins' => [
         'M01' => env('SPG_M01_PIN'),
         'M02' => env('SPG_M02_PIN'),
         'M03' => env('SPG_M03_PIN'),
@@ -10,5 +10,22 @@ return [
         'M06' => env('SPG_M06_PIN'),
         'M07' => env('SPG_M07_PIN'),
         'M08' => env('SPG_M08_PIN'),
+        'GS-TP1' => env('GS_TP1_PIN'),
+        'GS-TP2' => env('GS_TP2_PIN'),
+        'GS-TP3' => env('GS_TP3_PIN'),
+        'GS-TP4' => env('GS_TP4_PIN'),
+        'GS-TP5' => env('GS_TP5_PIN'),
+        'GS-TP6' => env('GS_TP6_PIN'),
+        'GS-TP7' => env('GS_TP7_PIN'),
+        'GS-TP8' => env('GS_TP8_PIN'),
+        'GS-TP9' => env('GS_TP9_PIN'),
+        'GS-TP10' => env('GS_TP10_PIN'),
+        'GS-TP11' => env('GS_TP11_PIN'),
+        'GS-TP12' => env('GS_TP12_PIN'),
+        'GS-TP13' => env('GS_TP13_PIN'),
+        'GS-TP14' => env('GS_TP14_PIN'),
+        'GS-TP15' => env('GS_TP15_PIN'),
+        'GS-TP16' => env('GS_TP16_PIN'),
+        'GS-TP17' => env('GS_TP17_PIN'),
     ],
 ];

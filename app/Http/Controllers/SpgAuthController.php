@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Merchant;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,17 +19,17 @@ class SpgAuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'merchant_code' => ['required', 'string', 'exists:merchants,code'],
+            'staff_code' => ['required', 'string', 'max:20'],
             'pin' => ['required', 'string', 'min:4', 'max:100'],
         ]);
 
         $user = User::query()
-            ->where('login_code', strtoupper($validated['merchant_code']))
-            ->where('role', 'spg')
+            ->where('login_code', strtoupper(trim($validated['staff_code'])))
+            ->where('role', 'manpower')
             ->first();
 
         if (! $user || ! Hash::check($validated['pin'], $user->password)) {
-            return response()->json(['ok' => false, 'message' => 'Merchant atau PIN tidak valid.'], 422);
+            return response()->json(['ok' => false, 'message' => 'Kode Manpower atau PIN tidak valid.'], 422);
         }
 
         Auth::login($user);
@@ -38,8 +37,11 @@ class SpgAuthController extends Controller
 
         return response()->json(['ok' => true, 'user' => [
             'name' => $user->name,
-            'merchant_code' => $user->login_code,
-            'merchant_name' => $user->merchant?->name,
+            'staff_code' => $user->login_code,
+            'type' => $user->manpower_type,
+            'location_type' => $user->location_type,
+            'location_name' => $user->location_name,
+            'merchant_code' => $user->merchant?->code,
         ]]);
     }
 
@@ -47,14 +49,17 @@ class SpgAuthController extends Controller
     {
         $user = $request->user();
 
-        if (! $user || $user->role !== 'spg') {
+        if (! $user || $user->role !== 'manpower') {
             return response()->json(['ok' => false], 401);
         }
 
         return response()->json(['ok' => true, 'user' => [
             'name' => $user->name,
-            'merchant_code' => $user->login_code,
-            'merchant_name' => $user->merchant?->name,
+            'staff_code' => $user->login_code,
+            'type' => $user->manpower_type,
+            'location_type' => $user->location_type,
+            'location_name' => $user->location_name,
+            'merchant_code' => $user->merchant?->code,
         ]]);
     }
 

@@ -12,8 +12,8 @@ function CustomerApp() {
     const [merchants, setMerchants] = useState([]);
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [mode, setMode] = useState('register');
-    const [form, setForm] = useState({ name: '', phone: '', origin_city: '' });
+    const [mode, setMode] = useState('login');
+    const [form, setForm] = useState({ name: '', phone: '', origin_city: '', travel_pass_code: '', plus_proof: null });
     const [notice, setNotice] = useState(document.getElementById('app')?.dataset.initialError || '');
     const [qrMerchant, setQrMerchant] = useState(null);
     const [qrPayload, setQrPayload] = useState('');
@@ -75,11 +75,18 @@ function CustomerApp() {
         event.preventDefault();
         setNotice('');
         try {
-            const endpoint = mode === 'register' ? '/customer/register' : '/customer/login';
-            const response = await axios.post(endpoint, form);
+            if (mode === 'register') {
+                const body = new FormData();
+                Object.entries(form).forEach(([key, value]) => { if (value) body.append(key, value); });
+                const response = await axios.post('/customer/register', body);
+                setNotice(`Pendaftaran diterima. Kode Travel Pass: ${response.data.customer.id}. Akun aktif setelah bukti Gojek PLUS diverifikasi Manpower.`);
+                setMode('login');
+                return;
+            }
+            const response = await axios.post('/customer/login', { travel_pass_code: form.travel_pass_code.trim().toUpperCase() });
             const status = await axios.get('/api/customer/status');
             setCustomer(status.data.customer);
-            setNotice(mode === 'register' ? `Aktivasi berhasil. ID Travel Pass Anda ${response.data.customer.id}.` : 'Berhasil masuk ke E-Book.');
+            setNotice(`Berhasil masuk. Selamat datang, ${response.data.customer.name}.`);
         } catch (error) {
             setNotice(errorMessage(error));
         }
@@ -88,7 +95,7 @@ function CustomerApp() {
     async function logout() {
         await axios.post('/customer/logout');
         setCustomer(null);
-        setForm({ name: '', phone: '', origin_city: '' });
+        setForm({ name: '', phone: '', origin_city: '', travel_pass_code: '', plus_proof: null });
         setNotice('Anda sudah keluar dari E-Book.');
     }
 
@@ -132,7 +139,7 @@ function CustomerApp() {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        <a href="/spg/login" className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold hover:bg-white/10">Portal SPG</a>
+                        <a href="/spg/login" className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold hover:bg-white/10">Portal Manpower</a>
                         {customer && <button onClick={logout} className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold hover:bg-white/10">Keluar</button>}
                     </div>
                 </div>
@@ -143,15 +150,18 @@ function CustomerApp() {
                 {!customer ? (
                     <section className="mx-auto max-w-xl rounded-3xl bg-white p-6 shadow-sm sm:p-9">
                         <p className="text-sm font-bold uppercase tracking-wide text-[#008f11]">E-Book Travel Pass</p>
-                        <h2 className="mt-2 text-2xl font-extrabold">{mode === 'register' ? 'Aktivasi Travel Pass' : 'Masuk ke E-Book'}</h2>
+                        <h2 className="mt-2 text-2xl font-extrabold">{mode === 'register' ? 'Daftar Travel Pass Online' : 'Masuk ke E-Book'}</h2>
                         <img src="/assets/travel-pass/Travel-Pass---Cover.webp" alt="Cover E-Book Travel Pass Bandung" className="mt-5 w-full rounded-2xl object-cover" /><p className="mt-4 text-sm leading-6 text-slate-600">Simpan progres kunjungan dan kumpulkan stamp dari merchant partner Bandung.</p>
                         <form onSubmit={submitCustomer} className="mt-6 space-y-4">
-                            <label className="block text-sm font-semibold">Nama lengkap<input required name="name" value={form.name} onChange={updateForm} autoComplete="name" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>
-                            <label className="block text-sm font-semibold">Nomor WhatsApp<input required name="phone" value={form.phone} onChange={updateForm} inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>
-                            {mode === 'register' && <label className="block text-sm font-semibold">Asal kota<input required name="origin_city" value={form.origin_city} onChange={updateForm} className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>}
-                            <button className="w-full rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white hover:bg-[#008f11]">{mode === 'register' ? 'Aktivasi dan buka E-Book' : 'Masuk'}</button>
+                            {mode === 'register' ? <>
+                                <label className="block text-sm font-semibold">Nama lengkap<input required name="name" value={form.name} onChange={updateForm} autoComplete="name" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>
+                                <label className="block text-sm font-semibold">Nomor WhatsApp<input required name="phone" value={form.phone} onChange={updateForm} inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>
+                                <label className="block text-sm font-semibold">Asal kota<input required name="origin_city" value={form.origin_city} onChange={updateForm} className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>
+                                <label className="block text-sm font-semibold">Bukti Gojek PLUS aktif<input required type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => setForm({ ...form, plus_proof: event.target.files?.[0] || null })} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-3 font-normal" /><span className="mt-1 block text-xs font-normal text-slate-500">Akun aktif setelah bukti diperiksa Manpower.</span></label>
+                            </> : <label className="block text-sm font-semibold">Kode Travel Pass<input required name="travel_pass_code" value={form.travel_pass_code} onChange={updateForm} autoCapitalize="characters" placeholder="TP26NAMA001" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal uppercase outline-none focus:border-[#00aa13] focus:ring-2 focus:ring-emerald-100" /></label>}
+                            <button className="w-full rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white hover:bg-[#008f11]">{mode === 'register' ? 'Kirim pendaftaran' : 'Masuk'}</button>
                         </form>
-                        <button onClick={() => { setNotice(''); setMode(mode === 'register' ? 'login' : 'register'); }} className="mt-5 text-sm font-bold text-[#008f11]">{mode === 'register' ? 'Sudah aktivasi? Masuk di sini' : 'Belum aktivasi? Daftar di sini'}</button>
+                        <button onClick={() => { setNotice(''); setMode(mode === 'register' ? 'login' : 'register'); }} className="mt-5 text-sm font-bold text-[#008f11]">{mode === 'register' ? 'Sudah punya Kode Travel Pass? Masuk' : 'Daftar online dengan bukti Gojek PLUS'}</button>
                     </section>
                 ) : (
                     <>
@@ -216,21 +226,24 @@ function CustomerApp() {
 
 
 function SpgPortal() {
-    const [merchants, setMerchants] = useState([]);
     const [user, setUser] = useState(null);
-    const [merchantCode, setMerchantCode] = useState('');
+    const [staffCode, setStaffCode] = useState('');
     const [pin, setPin] = useState('');
     const [customerId, setCustomerId] = useState('');
+    const [registration, setRegistration] = useState({ name: '', phone: '', origin_city: '', plus_valid_until: '', plus_proof: null });
+    const [pending, setPending] = useState([]);
+    const [customerSearch, setCustomerSearch] = useState('');
+    const [customerResults, setCustomerResults] = useState([]);
     const [notice, setNotice] = useState('');
     const [isScanning, setIsScanning] = useState(false);
     const scannerRef = useRef(null);
 
     useEffect(() => {
-        axios.get('/api/merchants').then((response) => {
-            setMerchants(response.data.merchants);
-            if (response.data.merchants.length) setMerchantCode(response.data.merchants[0].code);
-        }).catch((error) => setNotice(errorMessage(error)));
-        axios.get('/spg/session').then((response) => setUser(response.data.user)).catch(() => {});
+        axios.get('/spg/session').then(async (response) => {
+            setUser(response.data.user);
+            const queue = await axios.get('/spg/online-pending');
+            setPending(queue.data.customers);
+        }).catch(() => {});
         return () => {
             if (scannerRef.current?.isScanning) scannerRef.current.stop().catch(() => {});
         };
@@ -240,11 +253,41 @@ function SpgPortal() {
         event.preventDefault();
         setNotice('');
         try {
-            await axios.post('/spg/login', { merchant_code: merchantCode, pin });
+            await axios.post('/spg/login', { staff_code: staffCode, pin });
             window.location.assign('/spg/scanner');
         } catch (error) {
             setNotice(errorMessage(error));
         }
+    }
+
+    async function registerCustomer(event) {
+        event.preventDefault();
+        setNotice('');
+        const body = new FormData();
+        Object.entries(registration).forEach(([key, value]) => { if (value) body.append(key, value); });
+        try {
+            const response = await axios.post('/spg/customers', body);
+            setNotice(`✅ ${response.data.customer.name} terdaftar dengan kode ${response.data.customer.id} di ${response.data.customer.registration_location}.`);
+            setRegistration({ name: '', phone: '', origin_city: '', plus_valid_until: '', plus_proof: null });
+        } catch (error) { setNotice(errorMessage(error)); }
+    }
+
+    async function reviewOnline(customer, approved) {
+        const plusValidUntil = approved ? window.prompt('Masa aktif Gojek PLUS sampai (YYYY-MM-DD):') : null;
+        if (approved && !plusValidUntil) return;
+        try {
+            await axios.post(`/spg/online-pending/${customer.id}/verify`, { approved, plus_valid_until: plusValidUntil });
+            setPending((current) => current.filter((item) => item.id !== customer.id));
+            setNotice(approved ? `Pendaftaran ${customer.id} aktif.` : `Pendaftaran ${customer.id} ditolak.`);
+        } catch (error) { setNotice(errorMessage(error)); }
+    }
+
+    async function searchCustomers(event) {
+        event.preventDefault();
+        try {
+            const response = await axios.get('/spg/customers/search', { params: { q: customerSearch } });
+            setCustomerResults(response.data.customers);
+        } catch (error) { setNotice(errorMessage(error)); }
     }
 
     async function validate(payload) {
@@ -307,10 +350,18 @@ function SpgPortal() {
 
     return (
         <main className="min-h-screen bg-[#f4f7f4] text-slate-900">
-            <header className="bg-[#00aa13] text-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">YUKLIBUR • TRAVEL PASS</p><h1 className="mt-1 text-2xl font-black">Portal SPG</h1></div><a href="/" className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold">Customer</a></div></header>
+            <header className="bg-[#00aa13] text-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">YUKLIBUR • TRAVEL PASS</p><h1 className="mt-1 text-2xl font-black">Portal Manpower</h1></div><a href="/" className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold">Customer</a></div></header>
             <div className="mx-auto max-w-3xl px-5 py-8">
                 {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800">{notice}</div>}
-                {!user ? <section className="mx-auto max-w-md rounded-3xl bg-white p-7 shadow-sm"><h2 className="text-2xl font-extrabold">Login merchant</h2><p className="mt-2 text-sm text-slate-600">Pilih lokasi tugas dan masukkan PIN SPG.</p><form onSubmit={login} className="mt-6 space-y-4"><label className="block text-sm font-semibold">Merchant<select required value={merchantCode} onChange={(event) => setMerchantCode(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3">{merchants.map((merchant) => <option value={merchant.code} key={merchant.code}>{merchant.code} · {merchant.name}</option>)}</select></label><label className="block text-sm font-semibold">PIN<input required type="password" value={pin} onChange={(event) => setPin(event.target.value)} autoComplete="current-password" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3" /></label><button className="w-full rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white">Masuk</button></form></section> : <section className="rounded-3xl bg-white p-6 shadow-sm sm:p-8"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-[#008f11]">{user.merchant_code}</p><h2 className="mt-1 text-2xl font-extrabold">{user.merchant_name}</h2><p className="mt-1 text-sm text-slate-600">SPG bertugas: {user.name}</p></div><button onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold">Keluar</button></div><div id="spg-reader" className="mt-6 min-h-64 overflow-hidden rounded-2xl bg-slate-100" />{!isScanning && <button onClick={startScanner} className="mt-4 w-full rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white">{scannerRef.current ? 'Scan QR berikutnya' : 'Buka kamera scanner'}</button>}<div className="my-6 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" />Input manual<span className="h-px flex-1 bg-slate-200" /></div><form onSubmit={submitManual} className="flex flex-col gap-3 sm:flex-row"><input required value={customerId} onChange={(event) => setCustomerId(event.target.value)} placeholder="ID Customer, misalnya TP001" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3" /><button className="rounded-xl bg-slate-900 px-5 py-3 font-bold text-white">Validasi stamp</button></form></section>}
+                {!user ? <section className="mx-auto max-w-md rounded-3xl bg-white p-7 shadow-sm"><h2 className="text-2xl font-extrabold">Login Manpower</h2><p className="mt-2 text-sm text-slate-600">Masukkan kode petugas dan PIN.</p><form onSubmit={login} className="mt-6 space-y-4"><label className="block text-sm font-semibold">Kode Manpower<input required value={staffCode} onChange={(event) => setStaffCode(event.target.value.toUpperCase())} placeholder="GS-TP1 atau M01" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 uppercase" /></label><label className="block text-sm font-semibold">PIN<input required type="password" value={pin} onChange={(event) => setPin(event.target.value)} autoComplete="current-password" className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3" /></label><button className="w-full rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white">Masuk</button></form></section> : <>
+                    <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-[#008f11]">{user.staff_code} · {user.type?.toUpperCase()}</p><h2 className="mt-1 text-2xl font-extrabold">{user.location_name}</h2><p className="mt-1 text-sm text-slate-600">Manpower: {user.name}</p></div><button onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold">Keluar</button></div>
+                        <h3 className="mt-7 text-xl font-extrabold">Daftarkan customer</h3><p className="mt-1 text-sm text-slate-600">Periksa Gojek PLUS aktif dan unggah buktinya. Registrasi tercatat di lokasi penempatan Anda.</p>
+                        <form onSubmit={registerCustomer} className="mt-4 grid gap-3 sm:grid-cols-2"><input required placeholder="Nama lengkap" value={registration.name} onChange={(event) => setRegistration({ ...registration, name: event.target.value })} className="rounded-xl border border-slate-300 px-4 py-3" /><input required placeholder="Nomor WhatsApp" value={registration.phone} onChange={(event) => setRegistration({ ...registration, phone: event.target.value })} className="rounded-xl border border-slate-300 px-4 py-3" /><input required placeholder="Asal kota" value={registration.origin_city} onChange={(event) => setRegistration({ ...registration, origin_city: event.target.value })} className="rounded-xl border border-slate-300 px-4 py-3" /><label className="text-sm font-semibold">Gojek PLUS aktif sampai<input required type="date" value={registration.plus_valid_until} onChange={(event) => setRegistration({ ...registration, plus_valid_until: event.target.value })} className="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3" /></label><label className="text-sm font-semibold sm:col-span-2">Bukti Gojek PLUS<input required type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => setRegistration({ ...registration, plus_proof: event.target.files?.[0] || null })} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-3" /></label><button className="rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white sm:col-span-2">Daftarkan dan aktifkan Travel Pass</button></form>
+                    </section>
+                    <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm"><h3 className="text-xl font-extrabold">Cari kode customer</h3><form onSubmit={searchCustomers} className="mt-3 flex gap-2"><input required minLength={2} value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} placeholder="Nama, nomor WhatsApp, atau kode" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3" /><button className="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Cari</button></form>{customerResults.length > 0 && <div className="mt-3 divide-y divide-slate-100">{customerResults.map((customer) => <div key={customer.travel_pass_code} className="py-3 text-sm"><strong>{customer.name}</strong> · {customer.travel_pass_code} · {customer.activation_status}<div className="text-slate-500">{customer.phone} · {customer.registration_location_name || 'Online'}</div></div>)}</div>}</section>
+                    <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm"><h3 className="text-xl font-extrabold">Pendaftaran online menunggu verifikasi</h3>{pending.length ? <div className="mt-4 space-y-3">{pending.map((item) => <article key={item.id} className="rounded-2xl border border-slate-200 p-4"><p className="font-bold">{item.name} · {item.id}</p><p className="text-sm text-slate-600">{item.phone} · {item.origin_city}</p><a href={item.proof_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-bold text-emerald-700">Lihat bukti PLUS (5 menit)</a><div className="mt-3 flex gap-2"><button onClick={() => reviewOnline(item, true)} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white">Verifikasi</button><button onClick={() => reviewOnline(item, false)} className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white">Tolak</button></div></article>)}</div> : <p className="mt-2 text-sm text-slate-500">Tidak ada pendaftaran tertunda.</p>}</section>
+                    {user.type === 'spg' && <section className="rounded-3xl bg-white p-6 shadow-sm sm:p-8"><h3 className="text-xl font-extrabold">Validasi kunjungan</h3><div id="spg-reader" className="mt-5 min-h-64 overflow-hidden rounded-2xl bg-slate-100" />{!isScanning && <button onClick={startScanner} className="mt-4 w-full rounded-xl bg-[#00aa13] px-5 py-3 font-extrabold text-white">{scannerRef.current ? 'Scan QR berikutnya' : 'Buka kamera scanner'}</button>}<div className="my-6 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" />Input manual<span className="h-px flex-1 bg-slate-200" /></div><form onSubmit={submitManual} className="flex flex-col gap-3 sm:flex-row"><input required value={customerId} onChange={(event) => setCustomerId(event.target.value)} placeholder="Kode Travel Pass" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3" /><button className="rounded-xl bg-slate-900 px-5 py-3 font-bold text-white">Validasi stamp</button></form></section>}
+                    </>}
             </div>
         </main>
     );

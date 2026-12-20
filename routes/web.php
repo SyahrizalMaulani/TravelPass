@@ -21,7 +21,14 @@ Route::prefix('spg')->name('spg.')->group(function (): void {
     Route::post('/login', [SpgAuthController::class, 'login'])->middleware('throttle:5,1')->name('authenticate');
     Route::get('/session', [SpgAuthController::class, 'session'])->middleware('auth')->name('session');
 
-    Route::middleware(['auth', 'role:spg'])->group(function (): void {
+    Route::middleware(['auth', 'role:manpower'])->group(function (): void {
+        Route::post('/customers', [CustomerAuthController::class, 'registerByManpower'])->middleware('throttle:10,1')->name('customers.store');
+        Route::get('/customers/search', [CustomerAuthController::class, 'search'])->middleware('throttle:30,1')->name('customers.search');
+        Route::get('/online-pending', [CustomerAuthController::class, 'pendingOnline'])->name('online-pending.index');
+        Route::post('/online-pending/{customer}/verify', [CustomerAuthController::class, 'verifyOnline'])->name('online-pending.verify');
+    });
+
+    Route::middleware(['auth', 'role:manpower'])->group(function (): void {
         Route::get('/scanner', [SpgController::class, 'scanner'])->name('scanner');
         Route::get('/history', [SpgController::class, 'history'])->name('history');
         Route::post('/stamps', [SpgController::class, 'validateStamp'])->middleware('throttle:30,1')->name('stamps.store');

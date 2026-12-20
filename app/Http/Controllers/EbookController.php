@@ -18,11 +18,13 @@ class EbookController extends Controller
         if ($requestedCode !== '') {
             $customer = Customer::query()->where('travel_pass_code', $requestedCode)->first();
 
-            if ($customer) {
+            if ($customer && $customer->activation_status === 'active') {
                 $request->session()->put('travel_pass_customer_id', $customer->id);
             } else {
                 $request->session()->forget('travel_pass_customer_id');
-                $invalidPass = 'ID Travel Pass tidak ditemukan. Silakan aktivasi terlebih dahulu.';
+                $invalidPass = $customer
+                    ? 'Bukti Gojek PLUS masih menunggu verifikasi Manpower.'
+                    : 'Kode Travel Pass tidak ditemukan.';
             }
         }
 

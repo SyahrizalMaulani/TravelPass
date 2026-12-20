@@ -28,7 +28,7 @@ class SpgController extends Controller
         $user = $request->user();
         $merchant = $user?->merchant;
 
-        if (! $user || $user->role !== 'spg' || ! $merchant || ! $merchant->is_active) {
+        if (! $user || $user->role !== 'manpower' || $user->manpower_type !== 'spg' || ! $merchant || ! $merchant->is_active) {
             return response()->json(['ok' => false, 'message' => 'Akun SPG tidak terhubung ke merchant aktif.'], 403);
         }
 
