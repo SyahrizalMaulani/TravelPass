@@ -9,13 +9,12 @@ RUN npm run build
 FROM composer:2 AS vendor
 
 WORKDIR /app
-COPY composer.json composer.lock ./
+COPY . .
 RUN composer install \
     --no-dev \
     --no-interaction \
     --no-progress \
     --prefer-dist \
-    --no-scripts \
     --optimize-autoloader
 
 FROM php:8.3-apache
@@ -35,13 +34,12 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
     && a2enconf laravel
 
 WORKDIR /var/www/html
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
+COPY --from=vendor /app/bootstrap/cache ./bootstrap/cache
 COPY --from=frontend /app/public/build ./public/build
 
-RUN composer dump-autoload --no-dev --classmap-authoritative \
-    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
