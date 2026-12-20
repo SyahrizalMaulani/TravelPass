@@ -10,7 +10,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             MerchantSeeder::class,
+            GroundStaffPlacementSeeder::class,
             SpgAccountSeeder::class,
+            GroundStaffSeeder::class,
         ]);
     }
 }

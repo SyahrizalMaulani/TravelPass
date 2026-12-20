@@ -14,7 +14,7 @@ Never put `SUPABASE_SECRET_KEY` in a `VITE_` variable or in frontend code.
 
 ## Manpower accounts
 
-SPG and GS use the same portal login at `/spg/login`, with their manpower code and PIN. Set each PIN in the server environment before running `php artisan db:seed --class=Database\Seeders\SpgAccountSeeder` against the intended database. SPG PIN variables are `SPG_M01_PIN` through `SPG_M08_PIN`; GS PIN variables are `GS_TP1_PIN` through `GS_TP17_PIN`.
+SPG and GS use the same portal login at `/spg/login`, with their manpower code and PIN. The `GroundStaffPlacementSeeder` creates the GS location rows; `GroundStaffSeeder` refers to those locations by code and stores each GS name. Set each PIN in the server environment before running `php artisan db:seed` against the intended database. SPG PIN variables are `SPG_M01_PIN` through `SPG_M08_PIN`; GS PIN variables are `GS_TP1_PIN` through `GS_TP17_PIN`.
 
 `GS-TP8` remains uncreated until the staff name is known. Its PIN variable is reserved.
 

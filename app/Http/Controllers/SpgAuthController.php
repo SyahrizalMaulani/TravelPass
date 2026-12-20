@@ -21,6 +21,7 @@ class SpgAuthController extends Controller
         $validated = $request->validate([
             'staff_code' => ['required', 'string', 'max:20'],
             'pin' => ['required', 'string', 'min:4', 'max:100'],
+            'placement_code' => ['required', 'string', 'max:30'],
         ]);
 
         $user = User::query()
@@ -28,7 +29,11 @@ class SpgAuthController extends Controller
             ->where('role', 'manpower')
             ->first();
 
-        if (! $user || ! Hash::check($validated['pin'], $user->password)) {
+        $actualPlacementCode = $user?->manpower_type === 'gs'
+            ? $user->groundStaffPlacement?->code
+            : $user?->merchant?->code;
+
+        if (! $user || $actualPlacementCode !== $validated['placement_code'] || ! Hash::check($validated['pin'], $user->password)) {
             return response()->json(['ok' => false, 'message' => 'Kode Manpower atau PIN tidak valid.'], 422);
         }
 
