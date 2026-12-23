@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\RequireUserRole;
+use App\Http\Middleware\RequireCustomerSession;
+use App\Http\Middleware\RequireManpowerRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['role' => RequireUserRole::class]);
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->is('admin*')) return '/admin/login';
+            if ($request->is('spg*') || $request->is('gs*')) return '/spg/login';
+            return '/login';
+        });
+        $middleware->alias([
+            'role' => RequireUserRole::class,
+            'customer.session' => RequireCustomerSession::class,
+            'manpower.route' => RequireManpowerRoute::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

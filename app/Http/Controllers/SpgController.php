@@ -13,8 +13,17 @@ use Illuminate\View\View;
 
 class SpgController extends Controller
 {
-    public function scanner(): View
+    public function scanner(Request $request): View
     {
+        abort_unless($request->user()?->manpower_type === 'spg', 403);
+
+        return view('welcome');
+    }
+
+    public function groundStaffScanner(Request $request): View
+    {
+        abort_unless($request->user()?->manpower_type === 'gs', 403);
+
         return view('welcome');
     }
 

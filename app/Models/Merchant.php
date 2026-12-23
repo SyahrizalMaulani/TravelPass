@@ -11,7 +11,7 @@ class Merchant extends Model
     /** @use HasFactory<\Database\Factories\MerchantFactory> */
     use HasFactory;
 
-    protected $fillable = ['code', 'name', 'category', 'promo_label', 'story', 'latitude', 'longitude', 'image_url', 'logo_url', 'is_active', 'sort_order'];
+    protected $fillable = ['code', 'name', 'title', 'region', 'category', 'promo_label', 'promo_detail', 'story', 'maps_url', 'latitude', 'longitude', 'image_url', 'logo_url', 'is_active', 'sort_order'];
 
     protected function casts(): array
     {

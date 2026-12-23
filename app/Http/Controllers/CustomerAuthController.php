@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Services\SupabasePrivateStorage;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -60,7 +59,6 @@ class CustomerAuthController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^0[0-9]{8,14}$/', 'max:25', Rule::unique('customers', 'phone')],
             'origin_city' => ['required', 'string', 'max:120'],
-            'plus_valid_until' => ['required', 'date', 'after_or_equal:today'],
             'plus_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ]);
         $validated['phone'] = $this->normalizePhone($validated['phone']);
@@ -85,7 +83,6 @@ class CustomerAuthController extends Controller
             $customer->plusVerification()->create([
                 'status' => 'verified',
                 'proof_path' => $proofPath,
-                'valid_until' => $validated['plus_valid_until'],
                 'verified_by' => $user->id,
                 'verified_at' => now(),
             ]);
@@ -144,14 +141,12 @@ class CustomerAuthController extends Controller
     {
         $validated = $request->validate([
             'approved' => ['required', 'boolean'],
-            'plus_valid_until' => ['required_if:approved,true', 'nullable', 'date', 'after_or_equal:today'],
             'review_note' => ['nullable', 'string', 'max:1000'],
         ]);
         abort_unless($customer->registration_location_type === 'online' && $customer->activation_status === 'pending', 409);
         $approved = (bool) $validated['approved'];
         $customer->plusVerification()->update([
             'status' => $approved ? 'verified' : 'rejected',
-            'valid_until' => $validated['plus_valid_until'] ?? null,
             'verified_by' => $request->user()->id,
             'verified_at' => now(),
             'review_note' => $validated['review_note'] ?? null,
@@ -195,12 +190,12 @@ class CustomerAuthController extends Controller
         ]]);
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request): JsonResponse
     {
-        $request->session()->forget('travel_pass_customer_id');
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('ebook.index');
+        return response()->json(['ok' => true, 'message' => 'Anda sudah keluar dari E-Book.']);
     }
 
     private function normalizePhone(string $phone): string

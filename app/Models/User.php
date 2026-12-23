@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'login_code', 'password', 'role', 'manpower_type', 'merchant_id', 'thub_location', 'location_type', 'location_name', 'ground_staff_placement_id'])]
+#[Fillable(['name', 'email', 'login_code', 'password', 'role', 'manpower_type', 'merchant_id', 'thub_location', 'location_type', 'location_name', 'ground_staff_placement_id', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -22,6 +22,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 

@@ -14,6 +14,10 @@ class RequireUserRole
             return redirect()->route('spg.login');
         }
 
+        if ($request->user()->role === 'manpower' && ! $request->user()->is_active) {
+            abort(403, 'Akun Manpower ini tidak aktif.');
+        }
+
         abort_unless(in_array($request->user()->role, $roles, true), 403);
 
         return $next($request);

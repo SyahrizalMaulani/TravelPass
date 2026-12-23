@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             GroundStaffPlacementSeeder::class,
             SpgAccountSeeder::class,
             GroundStaffSeeder::class,
+            AdminAccountSeeder::class,
         ]);
     }
 }

@@ -10,9 +10,9 @@ use Illuminate\View\View;
 
 class EbookController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ?string $travelPassCode = null): View
     {
-        $requestedCode = strtoupper(trim((string) $request->query('id', '')));
+        $requestedCode = strtoupper(trim((string) ($travelPassCode ?: $request->query('id', ''))));
         $invalidPass = null;
 
         if ($requestedCode !== '') {
